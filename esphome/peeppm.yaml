@@ -1,0 +1,228 @@
+substitutions:
+  name: peeppm
+  friendly_name: PeepPM
+  # Output gear mapping: position 0..180 -> servo level -1..1 via
+  # level = ((pos + gear_offset) / gear_span) * 2 - 1
+  # (pos 0 ≈ servo 9°, pos 180 ≈ servo 164°)
+  gear_offset: "10"
+  gear_span: "208"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2024.6.0
+  name_add_mac_suffix: false
+  platformio_options:
+    board_build.flash_mode: dio
+  project:
+    name: om-hb.peeppm
+    version: '1.1'
+  on_boot:
+    priority: -100  # Ensures it runs after initialization
+    then:
+      # Start from a known position; the first CO2 reading (≤10s) flips the
+      # figure again if CO2 is still high.
+      - number.set:
+          id: output_gear_position
+          value: 0
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    # esp-idf (instead of arduino) so boot output can be kept off GPIO43 (servo pin).
+    # Switch frameworks via USB/serial flash; the bootloader option below only
+    # takes effect on a serial flash, OTA does not replace the bootloader.
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_BOOTLOADER_LOG_LEVEL_NONE: y     # no 2nd-stage bootloader output on UART0
+      CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG: y   # IDF startup log -> USB instead of GPIO43
+
+# Enable logging
+logger:
+#   level: DEBUG
+  level: INFO
+  baud_rate: 0
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_key
+
+# Allow Over-The-Air updates
+ota:
+- platform: esphome
+  password: !secret esphome_ota_password
+
+# # Allow provisioning Wi-Fi via serial
+# improv_serial:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Set up a wifi access point
+  ap: {}
+  output_power: 8.5dB
+
+# # In combination with the `ap` this allows the user
+# # to provision wifi credentials to the device via WiFi AP.
+# captive_portal:
+
+# dashboard_import:
+#   package_import_url: github://esphome/firmware/esphome-web/esp32s3.yaml@main
+#   import_full_config: true
+
+# # Sets up Bluetooth LE (Only on ESP32) to allow the user
+# # to provision wifi credentials to the device.
+# esp32_improv:
+#   authorizer: none
+
+# # To have a "next url" for improv serial
+# web_server:
+#   port: 80
+#   ota: False
+#   local: true
+
+
+## Own
+
+# Board: Seeed XIAO ESP32-S3
+#   D4 = GPIO5  -> I2C SDA (SCD30, SEN55)
+#   D5 = GPIO6  -> I2C SCL
+#   D6 = GPIO43 -> SG90 servo signal. This is also UART0 TX: the ROM bootloader
+#                  prints here on reset, which can make the servo twitch at power-on.
+#                  Mitigated via sdkconfig_options (see esp32:); the short ROM
+#                  burst remains (only an eFuse or another pin removes it).
+
+i2c:
+  sda: GPIO5
+  scl: GPIO6
+  scan: true
+  id: bus_a
+
+# On ESP32, use ledc output
+output:
+  - platform: ledc
+    id: ledc_output
+    pin: GPIO43
+    frequency: 50 Hz
+
+servo:
+  - id: sg90
+    output: ledc_output
+    min_level: 2.5%
+    #idle_level: 2.5%
+    max_level: 12.5%
+    transition_length: 3s
+    auto_detach_time: 200ms
+
+number:
+  - platform: template
+    name: Output Gear Position
+    id: output_gear_position
+    min_value: 0
+    initial_value: 0
+    max_value: 180
+    step: 1
+    optimistic: true  # publish the set value so HA (and the CO2 logic) can read it
+    #entity_category: config
+    set_action:
+      then:
+        - servo.write:
+            id: sg90
+            level: !lambda 'return ((x + ${gear_offset}) / ${gear_span}) * 2 - 1;'
+
+button:
+  # SCD30 forced recalibration (FRC): put the monitor in fresh air (open window /
+  # outside), wait a few minutes until CO2 is stable, then press. Stored in the
+  # sensor; ASC (automatic_self_calibration) keeps adjusting from there.
+  - platform: template
+    name: "Calibrate CO2 (fresh air, 420 ppm)"
+    entity_category: config
+    on_press:
+      - scd30.force_recalibration_with_reference:
+          id: SCD30
+          value: 420
+
+sensor:
+  - platform: scd30
+    id: SCD30
+    co2:
+      name: "CO2"
+      id: co2_level
+      accuracy_decimals: 0
+      # Hysteresis: up at >=1000 ppm, down at <=550 ppm, hold in between.
+      # Evaluated on every reading (not only on range crossings) so the
+      # position recovers after a reboot. The != checks avoid re-writing the
+      # servo every 10s.
+      on_value:
+        - if:
+            condition:
+              lambda: 'return x >= 1000 && id(output_gear_position).state != 180;'
+            then:
+              - number.set:
+                  id: output_gear_position
+                  value: 180
+        - if:
+            condition:
+              lambda: 'return x <= 550 && id(output_gear_position).state != 0;'
+            then:
+              - number.set:
+                  id: output_gear_position
+                  value: 0
+
+    temperature:
+      name: "Temperature (SCD30)"
+      accuracy_decimals: 1
+    humidity:
+      name: "Humidity (SCD30)"
+      accuracy_decimals: 1
+    #temperature_offset: 1.5 °C
+    automatic_self_calibration: true
+    #altitude_compensation: 10m
+
+    address: 0x61
+    update_interval: 10s
+    
+  - platform: sen5x
+    id: SEN55
+    pm_1_0:
+      name: "PM1.0"
+      id: pm_1_0
+      accuracy_decimals: 1
+    pm_2_5:
+      name: "PM2.5"
+      id: pm_2_5
+      accuracy_decimals: 1
+    pm_4_0:
+      name: "PM4.0"
+      id: pm_4_0
+      accuracy_decimals: 1
+    pm_10_0:
+      name: "PM10"
+      id: pm_10_0
+      accuracy_decimals: 1
+    temperature:
+      name: "Temperature"
+      accuracy_decimals: 1
+    humidity:
+      name: "Humidity"
+      accuracy_decimals: 1
+    voc_index:
+      name: "VOC Index"
+      algorithm_tuning:
+        index_offset: 100
+        learning_time_offset_hours: 12
+        learning_time_gain_hours: 12
+        gating_max_duration_minutes: 180
+        std_initial: 50
+        gain_factor: 230
+    nox_index:
+      name: "NOx Index"
+    temperature_compensation:
+      offset: 0
+      normalized_offset_slope: 0
+      time_constant: 0
+    acceleration_mode: low
+    store_baseline: true
+    address: 0x69
+    update_interval: 10s

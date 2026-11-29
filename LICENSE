@@ -1,0 +1,13 @@
+PeepPM air quality monitor
+Copyright (c) 2024-2026 om-hb
+
+This repository is licensed in two parts. The full license texts are in
+the LICENSES/ folder.
+
+  esphome/    ESPHome configuration
+              MIT License, see LICENSES/MIT.txt
+
+  hardware/   3D-printable case, gears and figure connector (STLs)
+  README.md,  documentation and photos
+  docs/       Creative Commons Attribution-ShareAlike 4.0 International
+              (CC BY-SA 4.0), see LICENSES/CC-BY-SA-4.0.txt
