@@ -2,18 +2,25 @@ substitutions:
   name: peeppm
   friendly_name: PeepPM
   # Output gear mapping: position 0..180 -> servo level -1..1 via
-  # level = ((pos + gear_offset) / gear_span) * 2 - 1
-  # (pos 0 ≈ servo 9°, pos 180 ≈ servo 164°)
+  # level = ((p + gear_offset) / gear_span) * 2 - 1, with p = pos, or 180 - pos
+  # when reverse_turn is "true".
+  # Needs a 270° positional servo. gear_span ≈ 270° × 17/22 (bevel gears),
+  # so pos is roughly the output angle in degrees
+  # (pos 0 ≈ servo 13°, pos 180 ≈ servo 247°; swapped with reverse_turn).
   gear_offset: "10"
   gear_span: "208"
+  # Which way the figure turns when it flips. Position 0 always stays upright
+  # and 180 upside down; this only swaps the servo ends. "true" = clockwise seen
+  # from the front (forwards for a figure facing right, like Peep), "false" =
+  # counter-clockwise. After changing it, turn the figure half a turn (9 teeth)
+  # on the connector so it is upright at position 0 again.
+  reverse_turn: "true"
 
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   min_version: 2024.6.0
   name_add_mac_suffix: false
-  platformio_options:
-    board_build.flash_mode: dio
   project:
     name: om-hb.peeppm
     version: '1.1'
@@ -28,14 +35,10 @@ esphome:
 
 esp32:
   board: esp32-s3-devkitc-1
+  flash_mode: dio
   framework:
-    # esp-idf (instead of arduino) so boot output can be kept off GPIO43 (servo pin).
-    # Switch frameworks via USB/serial flash; the bootloader option below only
-    # takes effect on a serial flash, OTA does not replace the bootloader.
+    # Switch frameworks only via USB/serial flash, not OTA.
     type: esp-idf
-    sdkconfig_options:
-      CONFIG_BOOTLOADER_LOG_LEVEL_NONE: y     # no 2nd-stage bootloader output on UART0
-      CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG: y   # IDF startup log -> USB instead of GPIO43
 
 # Enable logging
 logger:
@@ -51,7 +54,8 @@ api:
 # Allow Over-The-Air updates
 ota:
 - platform: esphome
-  password: !secret esphome_ota_password
+  # Encrypted OTA, reuses the api: encryption key.
+  encryption: {}
 
 # # Allow provisioning Wi-Fi via serial
 # improv_serial:
@@ -59,8 +63,8 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  # Set up a wifi access point
-  ap: {}
+  # No fallback AP: without captive_portal it would be unusable (and open). If
+  # WiFi credentials change, reflash over USB-C.
   output_power: 8.5dB
 
 # # In combination with the `ap` this allows the user
@@ -88,10 +92,10 @@ wifi:
 # Board: Seeed XIAO ESP32-S3
 #   D4 = GPIO5  -> I2C SDA (SCD30, SEN55)
 #   D5 = GPIO6  -> I2C SCL
-#   D6 = GPIO43 -> SG90 servo signal. This is also UART0 TX: the ROM bootloader
-#                  prints here on reset, which can make the servo twitch at power-on.
-#                  Mitigated via sdkconfig_options (see esp32:); the short ROM
-#                  burst remains (only an eFuse or another pin removes it).
+#   D3 = GPIO4  -> SG90 servo signal. GPIO4 is no strapping pin and stays silent
+#                  during boot. Avoid D2 (GPIO3, strapping), D6 (GPIO43, UART0 TX:
+#                  the ROM bootloader prints there on every reset, which makes the
+#                  servo twitch) and D7 (GPIO44, RX) for the servo.
 
 i2c:
   sda: GPIO5
@@ -103,12 +107,15 @@ i2c:
 output:
   - platform: ledc
     id: ledc_output
-    pin: GPIO43
+    pin: GPIO4
     frequency: 50 Hz
 
 servo:
   - id: sg90
     output: ledc_output
+    # Restore the last level at boot. Without it, the first transition starts
+    # from level 0 (servo centre) and the servo jumps there at full speed.
+    restore: true
     min_level: 2.5%
     #idle_level: 2.5%
     max_level: 12.5%
@@ -129,7 +136,9 @@ number:
       then:
         - servo.write:
             id: sg90
-            level: !lambda 'return ((x + ${gear_offset}) / ${gear_span}) * 2 - 1;'
+            level: !lambda |-
+              const float p = ${reverse_turn} ? 180.0f - x : x;
+              return ((p + ${gear_offset}) / ${gear_span}) * 2 - 1;
 
 button:
   # SCD30 forced recalibration (FRC): put the monitor in fresh air (open window /
