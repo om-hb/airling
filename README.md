@@ -299,6 +299,11 @@ hanging the monitor on the wall.
    output gear.
 2. Put two screws in the wall, 40 mm apart, and hang the monitor on them. Leave room
    for the figure to swing (see [clearance](#designing-your-own-figure)).
+   To mark the holes, use the [wall template](hardware/wall-template/): print
+   `wall-template.pdf` at 100 % and tape it to the wall, or 3D-print
+   `wall-template.stl` (flat, no supports) and rest a spirit level on its shelf. Use
+   screws with a Ø 3–4 mm shank and a head no wider than Ø 7.5 mm, and leave the heads
+   about 2 mm proud of the wall.
 3. Plug in the USB power supply. The figure position resets to 0 on boot.
 4. Push your figure onto the connector's toothed flange in the upright position.
 
@@ -402,6 +407,7 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
 |---|---|
 | [esphome/peeppm.yaml](esphome/peeppm.yaml) | ESPHome config |
 | [hardware/case/](hardware/case/) | STLs: base, lid, insert wall, gears, figure connector |
+| [hardware/wall-template/](hardware/wall-template/) | Drilling template: printable PDF (A4, 1:1), 3D-printable jig, generator script |
 | [docs/images/build/](docs/images/build/) | Build photos |
 
 ---
