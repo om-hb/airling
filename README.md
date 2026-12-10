@@ -1,7 +1,7 @@
 # PeepPM: a CO₂ monitor that flips its figure when the air gets bad
 
 PeepPM is a small, round, wall-mounted air quality monitor. A figure sits on a pin on the
-front. When CO₂ rises above 1000 ppm, a hidden servo turns the figure upside down. When
+front. When CO₂ stays above 1000 ppm, a hidden servo turns the figure upside down. When
 you've aired the room and CO₂ is back under 550 ppm, the figure flips upright again. You
 don't need an app or a display: one glance at the wall tells you whether to open a window.
 
@@ -126,8 +126,10 @@ only uses the SCD30.
 | CO₂ (NDIR), temperature, humidity | Sensirion SCD30 |
 | PM1.0 / PM2.5 / PM4.0 / PM10, VOC index, NOx index, temperature, humidity | Sensirion SEN55 |
 
-- Figure flips at **≥ 1000 ppm CO₂** and returns at **≤ 550 ppm**. The hysteresis stops it
-  from flapping back and forth around a single threshold.
+- Figure flips once CO₂ has stayed at **≥ 1000 ppm** for 2 minutes and returns at
+  **≤ 550 ppm**. The hysteresis stops it from flapping back and forth around a single
+  threshold, and the delay ignores short spikes, like someone breathing at the sensor.
+  All three values can be changed from Home Assistant.
 - All sensors are exposed in Home Assistant (native ESPHome API, encrypted).
 - OTA updates after the first USB flash.
 - A **"CO₂ calibration"** button in Home Assistant for forced recalibration to fresh air (420 ppm).
@@ -294,11 +296,30 @@ After that, you can update over Wi-Fi. OTA updates are encrypted with the same
 
 ### How the flip logic works
 
-- On every CO₂ reading (every 10 s): **≥ 1000 ppm → position 180** (figure upside down),
-  **≤ 550 ppm → position 0** (upright). Anything in between keeps the current position.
+- On every CO₂ reading (every 10 s): **≥ 1000 ppm for 2 minutes → position 180** (figure
+  upside down), **≤ 550 ppm → position 0** (upright). Anything in between keeps the current
+  position.
+- The 2 minutes filter out short spikes. When someone walks past and breathes at the
+  sensor, CO₂ can jump above 1000 ppm for a minute and drop back to 650 ppm. Without the
+  delay, the figure would flip and stay upside down until the whole room is aired. Any
+  reading below the flip threshold restarts the wait. Going back upright has no delay.
 - On boot, the figure goes to position 0. If CO₂ is still high, the first reading flips it
-  again.
-- To change the thresholds, edit the two `lambda` conditions under the `scd30` sensor.
+  again right away, without the delay.
+- You can change the values in Home Assistant under the device's *Configuration* section:
+
+  | Entity | Default | Meaning |
+  |---|---|---|
+  | CO2 Flip Threshold | 1000 ppm | Flip upside down at or above this |
+  | CO2 Recover Threshold | 550 ppm | Flip back upright at or below this. Keep it well below the flip threshold. |
+  | CO2 Flip Delay | 2 min | How long CO₂ has to stay at or above the flip threshold. `0` flips on the first reading. |
+
+  They're stored on the device and survive reboots and firmware updates. New values apply
+  from the next reading (≤ 10 s).
+- If airing got CO₂ down a lot but not quite to the recover threshold, press **Recover
+  Figure** in Home Assistant to turn the figure upright. It only works while CO₂ is below
+  the flip threshold. Above it, the figure would flip right back, so the press is ignored.
+- The *Figure Position* sensor shows what the figure is showing: `Upright`, `Upside down`,
+  or `In between` (only if you set *Output Gear Position* by hand).
 
 ---
 

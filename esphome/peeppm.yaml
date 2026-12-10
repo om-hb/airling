@@ -23,7 +23,7 @@ esphome:
   name_add_mac_suffix: false
   project:
     name: om-hb.peeppm
-    version: '1.1'
+    version: '1.2'
   on_boot:
     priority: -100  # Ensures it runs after initialization
     then:
@@ -139,8 +139,85 @@ number:
             level: !lambda |-
               const float p = ${reverse_turn} ? 180.0f - x : x;
               return ((p + ${gear_offset}) / ${gear_span}) * 2 - 1;
+        - text_sensor.template.publish:
+            id: figure_position
+            state: !lambda |-
+              if (x <= 0) return {"Upright"};
+              if (x >= 180) return {"Upside down"};
+              return {"In between"};
+
+  # Flip logic settings, adjustable in Home Assistant (device page ->
+  # Configuration). Stored in flash, so they survive reboots and OTA updates;
+  # initial_value only applies on first boot.
+  - platform: template
+    name: "CO2 Flip Threshold"
+    id: co2_flip_threshold
+    entity_category: config
+    device_class: carbon_dioxide
+    unit_of_measurement: ppm
+    mode: box
+    min_value: 400
+    max_value: 5000
+    step: 10
+    initial_value: 1000
+    restore_value: true
+    optimistic: true
+  - platform: template
+    name: "CO2 Recover Threshold"
+    id: co2_recover_threshold
+    entity_category: config
+    device_class: carbon_dioxide
+    unit_of_measurement: ppm
+    mode: box
+    min_value: 400
+    max_value: 5000
+    step: 10
+    initial_value: 550
+    restore_value: true
+    optimistic: true
+  # Outlier filter: CO2 must stay at or above the flip threshold this long
+  # before the figure flips. Someone breathing at the sensor gives a spike of
+  # a minute or so; a stuffy room stays high. 0 = flip on the first reading.
+  - platform: template
+    name: "CO2 Flip Delay"
+    id: co2_flip_delay
+    entity_category: config
+    device_class: duration
+    unit_of_measurement: min
+    mode: box
+    min_value: 0
+    max_value: 60
+    step: 1
+    initial_value: 2
+    restore_value: true
+    optimistic: true
+
+text_sensor:
+  # What the figure is showing. Follows Output Gear Position, so it also
+  # reflects manual moves from Home Assistant.
+  - platform: template
+    name: "Figure Position"
+    id: figure_position
+    icon: mdi:rotate-3d-variant
 
 button:
+  # Turn the figure upright when airing got CO2 below the flip threshold but not
+  # down to the recover threshold. Ignored while CO2 is at or above the flip
+  # threshold (it would flip right back). The hysteresis then holds it upright.
+  - platform: template
+    name: "Recover Figure"
+    icon: mdi:restore
+    on_press:
+      - lambda: |-
+          const float co2 = id(co2_level).state;
+          const float flip_at = id(co2_flip_threshold).state;
+          if (std::isnan(co2) || co2 >= flip_at) {
+            ESP_LOGW("flip", "Recover ignored: CO2 %.0f ppm is not below %.0f ppm", co2, flip_at);
+            return;
+          }
+          ESP_LOGI("flip", "Manual recover at CO2 %.0f ppm", co2);
+          id(output_gear_position).make_call().set_value(0).perform();
+
   # SCD30 forced recalibration (FRC): put the monitor in fresh air (open window /
   # outside), wait a few minutes until CO2 is stable, then press. Stored in the
   # sensor; ASC (automatic_self_calibration) keeps adjusting from there.
@@ -159,25 +236,46 @@ sensor:
       name: "CO2"
       id: co2_level
       accuracy_decimals: 0
-      # Hysteresis: up at >=1000 ppm, down at <=550 ppm, hold in between.
-      # Evaluated on every reading (not only on range crossings) so the
-      # position recovers after a reboot. The != checks avoid re-writing the
-      # servo every 10s.
+      # Hysteresis: flip at >= CO2 Flip Threshold once CO2 has stayed there for
+      # CO2 Flip Delay, recover at <= CO2 Recover Threshold right away, hold in
+      # between. Evaluated on every reading (not only on range crossings) so
+      # the position recovers after a reboot. The != checks avoid re-writing
+      # the servo every 10s.
       on_value:
-        - if:
-            condition:
-              lambda: 'return x >= 1000 && id(output_gear_position).state != 180;'
-            then:
-              - number.set:
-                  id: output_gear_position
-                  value: 180
-        - if:
-            condition:
-              lambda: 'return x <= 550 && id(output_gear_position).state != 0;'
-            then:
-              - number.set:
-                  id: output_gear_position
-                  value: 0
+        - lambda: |-
+            // Time since CO2 first reached the flip threshold. Any reading
+            // below it restarts the wait, so short spikes never flip.
+            static uint32_t high_since = 0;
+            static bool high = false;
+            // The first reading after boot flips right away: on_boot moved the
+            // figure upright, and a spike exactly then is unlikely.
+            static bool first_reading = true;
+            const bool skip_delay = first_reading;
+            first_reading = false;
+
+            const float pos = id(output_gear_position).state;
+            const float flip_at = id(co2_flip_threshold).state;
+            const float recover_at = id(co2_recover_threshold).state;
+            const uint32_t now = millis();
+
+            if (x >= flip_at) {
+              if (!high) {
+                high = true;
+                high_since = now;
+              }
+              const uint32_t delay_ms = id(co2_flip_delay).state * 60000.0f;
+              if (pos != 180 && (skip_delay || now - high_since >= delay_ms)) {
+                ESP_LOGI("flip", "CO2 %.0f ppm >= %.0f ppm, flipping", x, flip_at);
+                id(output_gear_position).make_call().set_value(180).perform();
+              }
+              return;
+            }
+            high = false;
+
+            if (x <= recover_at && pos != 0) {
+              ESP_LOGI("flip", "CO2 %.0f ppm <= %.0f ppm, recovering", x, recover_at);
+              id(output_gear_position).make_call().set_value(0).perform();
+            }
 
     temperature:
       name: "Temperature (SCD30)"
