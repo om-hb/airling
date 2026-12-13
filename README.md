@@ -44,7 +44,7 @@ Everything else is plug-in Dupont jumpers.
 > and the ESPHome config. I figured that's better than no documentation at all, which is
 > what I'd have had time for otherwise. I've built and used the monitor, but there may
 > still be mistakes. If you find one, I'd be happy about a short note, for example as an
-> [issue](https://github.com/om-hb/airling-air-quality-monitor/issues).
+> [issue](https://github.com/om-hb/airling/issues).
 
 > [!NOTE]
 > **Inspiration.** The idea of a bird that "drops dead" when the air gets stale comes from

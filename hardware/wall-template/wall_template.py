@@ -175,7 +175,7 @@ def make_pdf(path):
     for i, line in enumerate(notes):
         ax.text(14, 72 - i * 5.2, line, fontsize=7.5, color=ink, va="top", family="DejaVu Sans")
 
-    ax.text(W / 2, 8, "Airling · github.com/om-hb/airling-air-quality-monitor · CC BY-SA 4.0",
+    ax.text(W / 2, 8, "Airling · github.com/om-hb/airling · CC BY-SA 4.0",
             ha="center", va="center", fontsize=6.5, color=grey)
 
     fig.savefig(path, format="pdf")
