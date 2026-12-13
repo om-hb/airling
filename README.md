@@ -1,6 +1,6 @@
 # Airling: a CO₂ monitor that flips its figure when the air gets bad
 
-Airling is a small, round, wall-mounted air quality monitor. A figure sits on a pin on the
+Airling is a small, wall-mounted air quality monitor. A figure sits on a pin on the
 front. When CO₂ stays above 1000 ppm, a hidden servo turns the figure upside down. When
 you've aired the room and CO₂ is back under 550 ppm, the figure flips upright again.
 There's no app and no display. One glance at the wall tells you whether to open a window.
@@ -143,7 +143,7 @@ only uses the SCD30.
   **≤ 550 ppm**. The hysteresis stops it from flapping back and forth around a single
   threshold, and the delay ignores short spikes, like someone breathing at the sensor.
   All three values can be changed from Home Assistant.
-- All sensors are exposed in Home Assistant (native ESPHome API, encrypted).
+- All sensors are exposed in Home Assistant (native ESPHome API).
 - OTA updates after the first USB flash.
 - A **"CO₂ calibration"** button in Home Assistant for forced recalibration to fresh air (420 ppm).
 - The servo only powers up while moving (auto-detach after 200 ms), so it stays silent
@@ -159,13 +159,13 @@ Size: about Ø 103 mm × 31 mm (base + lid), plus the connector sticking out of 
 
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | Seeed Studio **XIAO ESP32S3** with pin headers soldered on | The firmware targets the S3. Other XIAOs need pin changes. The build used Seeed part no. **113991114** (the plain 2.4 GHz version with external antenna, not the Sense), from Mouser. |
+| 1 | Seeed Studio **XIAO ESP32S3** with pin headers soldered on | The firmware targets the S3. Other XIAOs need pin changes. The build used Seeed part no. **113991114** from Mouser. |
 | 1 | Sensirion **SCD30** | CO₂ / temperature / humidity |
 | 1 | Sensirion **SEN55** (optional) | PM / VOC / NOx / temperature / humidity. The build used part no. **SEN55-SDN-T**, from Mouser. **I'd leave it out next time**, see [If I built it again](#if-i-built-it-again-id-skip-the-sen55). |
 | 1 | Cable for the SEN55 | 6-pin, 1.25 mm pitch. The SEN55-SDN-T comes without a cable. The build used [these](https://www.aliexpress.com/item/1005006969079235.html) (variant "6p", 300 mm). The loose end needs Dupont ends to plug into the bus and the XIAO. |
 | 1 | **SG92R** micro servo, **270°** | Must be a normal *positional* servo with **270° travel**. The build used [this one](https://www.aliexpress.com/item/1005007607998701.html) (variant "270 degree"). See [Choosing the servo](#choosing-the-servo). |
-| 1 | **Mini breadboard ZY-25** (25 tie points, 5 × 5) | Sits in a pocket in the base and is the power/I²C bus. No soldering needed. The build used [this pack](https://www.aliexpress.com/item/1005006302227025.html). |
-| – | Dupont jumper wires, 20 cm (female–female, female–male) | The build used [this set](https://www.aliexpress.com/item/1005007138874742.html) (variant "1Set-3 types"). |
+| 1 | **Mini breadboard ZY-25** (25 tie points, 5 × 5) | Sits in a pocket in the base and is the power/I²C bus. The build used [this pack](https://www.aliexpress.com/item/1005006302227025.html). |
+| – | Dupont jumper wires (female–female, female–male) | |
 | 1 | USB-C cable | **The plug housing must be small.** It sits inside the case next to the XIAO, and there isn't much room. A long cable makes it easier to reach a socket, and a white fabric-braided one looks best on the wall. The build used [this one](https://www.aliexpress.com/item/1005006658887858.html) (white, 3 m). |
 | 1 | 5 V USB power supply (≥ 1 A) | The servo and the SEN55 fan run from USB 5 V. |
 | – | Clear tape | To hold the wiring flat on top of the SEN55. |
@@ -175,7 +175,7 @@ Size: about Ø 103 mm × 31 mm (base + lid), plus the connector sticking out of 
 | Qty | Part | Notes |
 |---|---|---|
 | 2 | Ball bearing **688ZZ** (8 × 16 × 5 mm) | One sits in the pocket in the centre of the base and supports the output gear. The other goes into Peep's shoulder for the wings (skip it if you use your own figure). The build used [these](https://www.aliexpress.com/item/1005007235103277.html) (pack of 10). |
-| 4 | **M3** screws, 8–12 mm (M3 × 10 is ideal) | Lid to base. They cut their own thread into the Ø 2.5 mm pilot holes in the base (about 14 mm deep). The head pockets in the lid are Ø 5.2 mm and 3.3 mm deep, so a standard M3 socket head (5.5 mm) won't sink in fully. |
+| 4 | **M3** screws, 8–12 mm (M3 × 10 is ideal) | Lid to base. The head pockets in the lid are Ø 5.2 mm and 3.3 mm deep. |
 
 
 <!-- TODO(Ole): which M3 screws exactly (head type, length)? The head pockets are only Ø5.2 mm. -->
@@ -186,7 +186,7 @@ The same 9 g servo body is sold in several versions that look identical:
 
 | Version | Works? | Why |
 |---|---|---|
-| **Positional, 270°** | ✅ Use this | The bevel gears reduce 17:22, so 270° at the servo gives a bit more than 180° at the figure. |
+| **Positional, 270°** | ✅ | The bevel gears reduce 17:22, so 270° at the servo gives a bit more than 180° at the figure. |
 | Positional, 180° (the standard SG90/SG92R) | ❌ | 180° × 17/22 ≈ 139°: the figure ends up lying on its side instead of upside down. |
 | Continuous rotation ("360°") | ❌ | It has no position control. It just spins at a speed, so it can't hold "upright" or "upside down". |
 
@@ -204,8 +204,7 @@ The case parts are in [`hardware/case/`](hardware/case/) as STL. The figure has 
 section: [The figure: Peep](#the-figure-peep).
 
 **Base settings** (used for all parts unless the table says otherwise): 0.4 mm nozzle,
-0.2 mm layers, 3 walls, 4 top/bottom layers, 15 % gyroid infill,
-elephant's foot compensation 0.1 mm.
+0.2 mm layers, 3 walls, 4 top/bottom layers, 15 % gyroid infill.
 
 **Filament I used:** Bambu Lab PLA Matte Ivory White for everything you can see (base,
 lid, connector), and a generic white PETG for the parts inside (gears, insert wall). Matte
@@ -213,16 +212,12 @@ PLA looks nice but is fairly weak, and nobody sees the inner parts anyway.
 
 | Part | File | Material | Orientation | Supports | Changes from the base settings |
 |---|---|---|---|---|---|
-| Base (front shell with vent pattern) | [`base.stl`](hardware/case/base.stl) | PLA, matte white | Front face down, as exported | One spot only, see below | 5 bottom layers, rectilinear infill, no brim, seam at the back, elephant's foot 0.2 mm |
-| Lid (back) | [`lid.stl`](hardware/case/lid.stl) | PLA, matte white | Outer face down, as exported | None | – |
-| Insert wall | [`insert-wall.stl`](hardware/case/insert-wall.stl) | **PETG** | Lying flat | None | No brim |
-| Output gear | [`output-gear.stl`](hardware/case/output-gear.stl) | **PETG** | Hub down, teeth up, as exported | From the build plate only | 5 top/bottom layers, elephant's foot 0.2 mm (3 layers) |
-| Servo gear | [`servo-gear.stl`](hardware/case/servo-gear.stl) | **PETG** | **Rotate it** so the servo side is down and the teeth point up (the STL lies on its side) | From the build plate only | 5 top/bottom layers, elephant's foot 0.2 mm (3 layers) |
-| Figure connector | [`figure-connector.stl`](hardware/case/figure-connector.stl) | PLA, matte white | Round end down, square peg up, as exported | None | **4 walls, 20 % infill**, elephant's foot 0.2 mm (3 layers) |
-
-**The one support in the base:** on the side of the SCD30 compartment, about 23.5 mm up,
-there's a narrow ceiling, about 7 × 52 mm. Paint a support enforcer under it and use tree
-supports in "manual" mode, so the slicer doesn't put supports anywhere else.
+| Base (front shell with vent pattern) | [`base.stl`](hardware/case/base.stl) | PLA, matte white | Front face down | On the top of the SEN55 compartment. Add a support enforcer. | |
+| Lid (back) | [`lid.stl`](hardware/case/lid.stl) | PLA, matte white | Outer face down | None | – |
+| Insert wall | [`insert-wall.stl`](hardware/case/insert-wall.stl) | **PETG** | Lying flat | None | – |
+| Output gear | [`output-gear.stl`](hardware/case/output-gear.stl) | **PETG** | Hub down, teeth up | From the build plate only | – |
+| Servo gear | [`servo-gear.stl`](hardware/case/servo-gear.stl) | **PETG** | The servo side is down and the teeth point up | From the build plate only | – |
+| Figure connector | [`figure-connector.stl`](hardware/case/figure-connector.stl) | PLA, matte white | Round end down, square peg up | None | – |
 
 Tips:
 
@@ -232,13 +227,6 @@ Tips:
 - **Elephant's foot compensation matters** for the gears and the connector. The square peg
   has to fit into the output gear, and the gears have to sit cleanly on the bearing and the
   servo spline.
-- The connector's toothed flange is tapered so it prints without supports standing up. It
-  carries all of the figure's torque, which is why it gets 4 walls and 20 % infill.
-- The fit between the square peg and the output gear is tight on purpose. If yours is too
-  tight, adjust your slicer's XY hole compensation rather than sanding the peg.
-- A light colour for the base keeps the sensors cooler in sunlight and makes the figure stand out.
-
-<!-- TODO(Ole): add photo of a print plate -->
 
 ---
 
@@ -259,17 +247,10 @@ I've printed Peep with exactly these STLs, and it works well on my monitor.
 
 | Part | File | Orientation | Notes |
 |---|---|---|---|
-| Body (bird, legs and hub) | [`peep-body.stl`](hardware/figure/peep-body.stl) | Front face down, as exported | 6.5 mm plate, 95 × 150 mm. The flange pocket, the bearing pocket and the pin bore open upwards, so no supports. |
-| Front wing | [`peep-front-wing.stl`](hardware/figure/peep-front-wing.stl) | Front face down, axle up, as exported | 3 mm wing with the axle in one piece, 14.75 mm tall. Use **4 walls** so the axle is solid. |
-| Back wing | [`peep-back-wing.stl`](hardware/figure/peep-back-wing.stl) | Front face down, as exported | 3.85 mm, with a keyed hole for the axle |
-| Washer | [`peep-washer.stl`](hardware/figure/peep-washer.stl) | Flat | Ø 10.15 / 8.15 × 0.75 mm. If it prints poorly, a thin M8 washer works too. |
-
-Print it in PLA in the base settings from [Printing](#printing), in whatever colour your
-canary should be. Every visible face prints on the build plate, and no part has an
-overhang.
-
-**In the slicer, the bird looks to the left.** That's correct: the front face is on the
-bed, so you see its back from above. The printed bird faces right. Don't mirror the parts.
+| Body (bird, legs and hub) | [`peep-body.stl`](hardware/figure/peep-body.stl) | Front face down | |
+| Front wing | [`peep-front-wing.stl`](hardware/figure/peep-front-wing.stl) | Front face down | |
+| Back wing | [`peep-back-wing.stl`](hardware/figure/peep-back-wing.stl) | Front face down | – |
+| Washer | [`peep-washer.stl`](hardware/figure/peep-washer.stl) | Flat | – |
 
 **Assembly:**
 
@@ -277,7 +258,7 @@ bed, so you see its back from above. The printed bird faces right. Don't mirror 
 
 *Everything for Peep: body, front wing, back wing, bearing and washer (body seen from the back).*
 
-1. Press the second 688ZZ bearing into the pocket in the back of the body until it sits
+1. Press the 688ZZ bearing into the pocket in the back of the body until it sits
    on the shoulder.
 2. Push the front wing's axle through the bearing from the front.
 3. From behind, slide the washer over the end of the axle, then press the back wing onto
@@ -293,27 +274,10 @@ bed, so you see its back from above. The printed bird faces right. Don't mirror 
 </p>
 
 *Steps 1 to 3, seen from the back: bearing in, front wing's axle through the bearing,
-back wing on.*
+washer and back wing on.*
 
 The wings only touch the bearing's inner race (through the front wing's collar and the
 washer), so they never rub on the body.
-
-**When you mount it** (see [Assembly](#8-connector-wall-and-figure)), push on the hub, not
-on the bird. The two thin legs are the only link between the bird and the hub.
-
-**Good to know:**
-
-- **Turning direction:** Peep faces right, so it has to turn clockwise (seen from the
-  front) to tip forwards. That's the firmware default (`reverse_turn: "true"`, see
-  [Calibration](#figure-angle)).
-- **Size:** 128 mm above the pivot, 95 mm wide.
-- **Room below:** upside down, the hanging wings reach about 150 mm below the pivot,
-  which is about 10 cm below the bottom of the base. Leave that much room under the
-  monitor.
-- **Weight and balance:** roughly 40 g with the bearing. That's more than the ~30 g from the
-  [design rules](#designing-your-own-figure), but Peep is balanced: its centre of mass is
-  in line with the pivot in both positions, so it doesn't drift. The bird is shifted
-  sideways on its legs to get there, which is also why the feet stand right under the body.
 
 ---
 
@@ -339,16 +303,6 @@ Dupont jumpers. The SCD30 takes its supply directly from the XIAO's 3V3 pin.
 Leave these unconnected: SCD30 **RDY**, **PWM** and **SEL** (SEL floating selects I²C),
 and SEN55 pin 6.
 
-Notes:
-
-- Tying SEN55 **pin 5 (SEL) to GND** is required. It switches the SEN55 to I²C.
-- This build has no external pull-up resistors. The SCD30 has internal pull-ups to 3 V.
-  If you get I²C errors on a longer bus, add 4.7 kΩ from SDA and SCL to 3V3.
-- The SEN55 runs from 5 V, so it needs the USB-powered 5V pin, not 3V3.
-- Don't move the servo signal to D6. That pin is also the serial TX line, and the
-  bootloader's output on every reset makes the servo twitch. D2 and D7 aren't good
-  choices either (boot strapping pin and serial RX).
-
 ---
 
 ## Firmware
@@ -370,17 +324,10 @@ The firmware is a single ESPHome config:
    entities under `sensor:` (e.g. to add the room name).
 4. Connect the XIAO via USB and flash it. **The first flash must be over USB.** A new
    board has no ESPHome on it yet, so there's nothing to update over Wi-Fi.
-
-   ```sh
-   esphome run esphome/airling.yaml
-   ```
-
-   If the board isn't detected, hold **BOOT** while plugging in the USB cable.
 5. Home Assistant should discover the device automatically. Add it and paste the
    `api_key` when asked.
 
-After that, you can update over Wi-Fi. OTA updates are encrypted with the same
-`api_key`, so there's no separate OTA password.
+After that, you can update over Wi-Fi.
 
 ### How the flip logic works
 
@@ -448,17 +395,13 @@ Feed the USB-C cable in through the notch in the rim next to it.
 
 ### 4. Servo and SEN55
 
-Power the board once so the servo moves to position 0, then unplug it. Press the servo
-gear onto the servo spline and fix it with the horn screw that came with the servo.
+Press the servo gear onto the servo spline and fix it with the screw that came with the
+servo.
 
 <img src="docs/images/build/05-servo-gear.jpg" width="400" alt="Screwing the servo gear onto the servo">
 
-Lay the SEN55 flat in its compartment, the right way round: once the monitor hangs on the
-wall, its air inlet has to be **above** its outlet (see [Design notes](#design-notes)).
-Then drop the servo into its holder so the two bevel gears mesh. Don't cover the SEN55's
-air inlet and outlet. Air only reaches the sensors through the vent pattern around the rim.
-
-<!-- TODO(Ole): describe which way round the SEN55 goes (inlet towards the top = away from the USB cable?), or say if the pocket only fits one way -->
+Lay the SEN55 flat in its compartment. Then drop the servo into its holder so the two
+bevel gears mesh.
 
 <img src="docs/images/build/06-servo-sen55.jpg" width="400" alt="Servo in its holder meshing with the output gear, SEN55 lying flat behind it">
 
@@ -469,21 +412,15 @@ USB-C cable, then connect everything according to the [wiring table](#wiring).
 
 <img src="docs/images/build/08-servo-wiring.jpg" width="400" alt="Servo cable routed around the rim"> <img src="docs/images/build/10-i2c-wiring.jpg" width="400" alt="I2C and power jumpers between XIAO, bus and sensors">
 
-Slide in the **insert wall**. It separates the SEN55 compartment from the XIAO and the
-bus, and keeps the wiring out of the sensor's airflow.
+Slide in the **insert wall**.
 
 <img src="docs/images/build/09-insert-wall.jpg" width="400" alt="Insert wall separating the SEN55 from the XIAO area">
 
 ### 6. Tidy up
 
-Bundle the jumpers and tape the bundle flat on top of the SEN55. Route the servo cable
-around the rim. Before closing, turn the output gear by hand and check that nothing
-touches the gears.
+Bundle the jumpers and tape the bundle flat on top of the SEN55.
 
-Stick the XIAO's flexible antenna to the inside of the case, away from the SEN55's metal
-housing.
-
-<!-- TODO(Ole): where exactly does the antenna go (inside wall / lid)? -->
+Stick the XIAO's flexible antenna to the inside of the case.
 
 <img src="docs/images/build/11-cable-routing.jpg" width="400" alt="Wiring taped flat on the SEN55"> <img src="docs/images/build/12-inside-finished.jpg" width="400" alt="Finished interior, ready to close">
 
@@ -509,8 +446,7 @@ the wall.
    screws with a Ø 3–4 mm shank and a head no wider than Ø 7.5 mm, and leave the heads
    about 2 mm proud of the wall.
 3. Plug in the USB power supply. The figure position resets to 0 on boot.
-4. Push the figure onto the connector's toothed flange in the upright position. With
-   Peep, push on the hub, not on the bird.
+4. Push the figure onto the connector's toothed flange in the upright position.
 
 <!-- TODO(Ole): photo of the finished monitor on the wall, with Peep -->
 
@@ -575,25 +511,8 @@ the **figure connector**. It turns 180° around the connector's axis.
 
 <!-- TODO(Ole): dimensioned drawing / screenshot of the connector -->
 
-**Connector, from the front face of the base outwards:**
-
-| Section | Shape | Size |
-|---|---|---|
-| Standoff | Cylinder | Ø 14.9 mm × 8 mm. Keeps the figure clear of the base. |
-| Drive flange | Toothed ring, 18 teeth, tapered | Tips Ø 19.0 mm, root Ø 15.0 mm, ~3 mm thick |
-| Pin | Cylinder | Ø 13.85 mm × 12.4 mm |
-
-**Your figure needs:**
-
-- A **Ø 14.0 mm through-hole** for the pin.
-- A **toothed pocket** on the side facing the base: Ø 19.4 mm, at least 3 mm deep,
-  matching the flange's teeth. This is what transmits the torque.
-
 **Easiest method: use the mounting ring.**
-[`figure-mounting-ring.stl`](hardware/case/figure-mounting-ring.stl) is the hub of my
-first bird (the one in the wall photos), cut out as a plain Ø 22.6 × 5.6 mm ring. It has
-held that bird on the connector since early 2025, and the bore and toothed pocket are
-already in it with tested clearances.
+[`figure-mounting-ring.stl`](hardware/case/figure-mounting-ring.stl) is the hub
 
 1. Import it into your CAD tool and place it where your figure's pivot should be. The
    front face (plain Ø 14 mm bore) is at z = 0. The toothed pocket opens to the back,
@@ -604,33 +523,14 @@ already in it with tested clearances.
 3. Join the two into one part. Make the link to the ring sturdy, because all the torque
    goes through it. On the bird it's a single leg.
 
-Before printing the whole figure, print just the ring (a few minutes) and check that it sits
-snugly on your connector.
-
 **Alternative:** if the ring doesn't suit your design, import
 [`figure-connector.stl`](hardware/case/figure-connector.stl), place it at the pivot, grow it
 by **0.15–0.2 mm** (offset/shell) and subtract it from your figure. That gives you a matching
 bore and pocket in any shape.
 
-A 5–6 mm thick printed plate works well. Print it front face down, so the pocket opens
-upwards and needs no supports. The pin sticks out about 10 mm at the front and doubles as a
-little decorative cap.
-
-**Design rules:**
-
-- **Keep it light and balanced.** The servo detaches 200 ms after each move, so nothing
-  actively holds the figure. Only friction in the gears keeps it in place. A heavy or
-  very lopsided figure will slowly drift. As a rough guide, stay below ~30 g and keep the
-  centre of mass close to the pivot.
-- **Clearance.** The figure sweeps a full half circle around the pivot. Make sure it
-  doesn't hit the wall, a shelf or the table in either position.
-- **Upright is position 0, upside down is 180.** If your idea works better the other way
-  (e.g. a sun that sets), swap `0` and `180` in the two CO₂ conditions in the firmware.
-- **Turning direction.** `reverse_turn` in the firmware sets whether the figure turns
-  clockwise or counter-clockwise when it flips (see [Calibration](#calibration)). Pick
-  the one where it tips forwards, the way it faces.
-
-Did you build a figure? Post a make. I'd love to see what ends up on the pin.
+**Important: Keep your figure light and balanced.** The servo detaches 200 ms after each
+move, so nothing actively holds the figure. Only friction in the gears keeps it in place.
+A heavy or very lopsided figure will slowly drift.
 
 ---
 
@@ -638,14 +538,10 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
 
 | Problem | Fix |
 |---|---|
-| Servo twitches briefly at power-on | Check the signal wire is on **D3**, not D6. D6 (GPIO43) is the serial TX pin, and the bootloader prints there on every reset. If a small twitch remains on D3, add a 10 kΩ resistor from the signal line to GND. |
-| No SCD30 / SEN55 readings | Check SDA/SCL aren't swapped, SEN55 pin 5 is on GND and the SEN55 gets 5 V. The log shows an I²C scan on boot (addresses `0x61` = SCD30, `0x69` = SEN55). |
-| CO₂ values far too high or low | Do a forced recalibration in fresh air (see [Calibration](#co2-sensor)). |
 | Temperature reads a bit high | Self-heating inside the enclosure. Add an offset in the firmware (`temperature_offset` for the SCD30, `temperature_compensation` for the SEN55). |
 | Figure doesn't end up exactly upright | Re-seat it one tooth over, then fine-tune `gear_offset` / `gear_span`. |
 | Figure only turns ~140° and ends up on its side | You have a 180° servo. You need a 270° one, see [Choosing the servo](#choosing-the-servo). |
 | Servo keeps spinning or won't stop at a position | That's a continuous rotation servo. Swap it for a positional 270° one. |
-| OTA flash fails after changing framework settings | Flash once over USB. |
 | Peep tips backwards when it flips | Set `reverse_turn: "true"` and turn the figure half a turn (9 teeth) on the connector, see [Figure angle](#figure-angle). |
 | Peep's back wing comes off | Add a drop of glue to the key on the axle, keeping it off the bearing and the body. |
 | Peep's wings don't swing freely | Check that the washer is between the bearing and the back wing, and that no glue got onto the bearing. |
@@ -668,8 +564,7 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
 
 - The idea of a bird that flips over when the air gets stale comes from
   [Birdie](https://birdie.design). This project is not affiliated with Birdie. Peep is an
-  original design that shares only the concept with Birdie and Birb: a bird on a pin,
-  flat layered parts, a through-hole eye and loose wings that hang down when it flips.
+  original design that shares only the concept with Birdie and Birb.
 - Inspired by [Birb - the birdie Shaped Air Quality Sensor](https://www.printables.com/model/450447-birb-the-birdie-shaped-air-quality-sensor) by
   [Hellweaver666](https://www.printables.com/@Hellweaver666) on Printables, a servo-driven
   canary on a Feather ESP32-S2 with CircuitPython and MQTT. Airling is a separate design
