@@ -8,18 +8,26 @@ don't need an app or a display: one glance at the wall tells you whether to open
 Inside, it also measures particulate matter (PM1 / 2.5 / 4 / 10), VOC and NOx indexes,
 temperature and humidity, and reports everything to **Home Assistant** via **ESPHome**.
 
-**The figure is up to you.** This project publishes the base: enclosure, electronics,
-drive train and firmware. Anything that fits the [connector](#designing-your-own-figure)
-can sit on top: a canary, a fish that floats belly-up, a wilting flower, a fainting goat.
+**Meet Peep.** The figure that comes with the project is [Peep](#the-figure-peep), a
+minimalist canary whose long wings hang on a ball bearing. When the bird drops, they flop
+down past its head. **Or bring your own figure:** anything that fits the
+[connector](#designing-your-own-figure) can sit on top: a fish that floats belly-up, a
+wilting flower, a fainting goat.
+
+<img src="docs/images/peep-preview.png" width="600" alt="Render of Peep: upright on the base when CO₂ is fine, upside down with its wings hanging past its head when CO₂ is high">
+
+*Left: CO₂ is fine. Right: You should probably vent.*
+
+<!-- TODO(Ole): replace the render and the two photos below with photos of the monitor with Peep -->
 
 <p>
   <img src="docs/images/flip-upright.jpg" width="49%" alt="The monitor on the wall with a yellow bird standing upright on the connector: the air is fine">
   <img src="docs/images/flip-upside-down.jpg" width="49%" alt="The same monitor with the bird turned upside down: CO₂ is too high">
 </p>
 
-*Left: CO₂ is fine. Right: You should probably vent. The bird in
-these photos is my private copy of the [Birdie](https://birdie.design) design and is
-**not included** in this project. You print the base and put your own figure on it.*
+*The monitor on my wall. The bird in these photos is my first figure, a private copy of
+the [Birdie](https://birdie.design) design, and is **not included** in this project.
+Photos with Peep will follow.*
 
 **Skill level:** no PCB and no soldering apart from the pin headers on the XIAO.
 Everything else is plug-in Dupont jumpers.
@@ -42,7 +50,7 @@ Everything else is plug-in Dupont jumpers.
 > **Inspiration.** The idea of a bird that "drops dead" when the air gets stale comes from
 > the commercial product [Birdie](https://birdie.design). This is an independent DIY
 > project. It is not affiliated with or endorsed by Birdie and does not include their
-> bird design. If you'd rather buy a finished product, check them out. Another source of
+> bird design: Peep is drawn from scratch. If you'd rather buy a finished product, check them out. Another source of
 > inspiration was the DIY build [Birb - the birdie Shaped Air Quality Sensor](https://www.printables.com/model/450447-birb-the-birdie-shaped-air-quality-sensor) by
 > [Hellweaver666](https://www.printables.com/@Hellweaver666) on Printables.
 
@@ -107,15 +115,16 @@ only uses the SCD30.
 1. [Features](#features)
 2. [Bill of materials](#bill-of-materials)
 3. [Printing](#printing)
-4. [Wiring](#wiring)
-5. [Firmware](#firmware)
-6. [Assembly](#assembly)
-7. [Calibration](#calibration)
-8. [Designing your own figure](#designing-your-own-figure)
-9. [Troubleshooting](#troubleshooting)
-10. [Files](#files)
-11. [Credits](#credits)
-12. [License](#license)
+4. [The figure: Peep](#the-figure-peep)
+5. [Wiring](#wiring)
+6. [Firmware](#firmware)
+7. [Assembly](#assembly)
+8. [Calibration](#calibration)
+9. [Designing your own figure](#designing-your-own-figure)
+10. [Troubleshooting](#troubleshooting)
+11. [Files](#files)
+12. [Credits](#credits)
+13. [License](#license)
 
 ---
 
@@ -161,7 +170,7 @@ Size: about Ø 103 mm × 31 mm (base + lid), plus the connector sticking out of 
 
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | Ball bearing **688ZZ** (8 × 16 × 5 mm) | Sits in the pocket in the centre of the base and supports the output gear. The build used [these](https://www.aliexpress.com/item/1005007235103277.html) (pack of 10). |
+| 2 | Ball bearing **688ZZ** (8 × 16 × 5 mm) | One sits in the pocket in the centre of the base and supports the output gear. The other goes into Peep's shoulder for the wings (skip it if you use your own figure). The build used [these](https://www.aliexpress.com/item/1005007235103277.html) (pack of 10). |
 | 4 | **M3** screws, 8–12 mm (M3 × 10 is ideal) | Lid to base. They cut their own thread into the Ø 2.5 mm pilot holes in the base (about 14 mm deep). The head pockets in the lid are Ø 5.2 mm and 3.3 mm deep, so a standard M3 socket head (5.5 mm) won't sink in fully. |
 
 
@@ -188,7 +197,8 @@ own, so you don't need a version with an extra feedback wire.
 
 ## Printing
 
-All parts are in [`hardware/case/`](hardware/case/) as STL.
+The case parts are in [`hardware/case/`](hardware/case/) as STL. The figure has its own
+section: [The figure: Peep](#the-figure-peep).
 
 **Base settings** (used for all parts unless the table says otherwise): 0.4 mm nozzle,
 0.2 mm layers, 3 walls, 4 top/bottom layers, 15 % gyroid infill,
@@ -226,6 +236,68 @@ Tips:
 - A light colour for the base keeps the sensors cooler in sunlight and makes the figure stand out.
 
 <!-- TODO(Ole): add photo of a print plate -->
+
+---
+
+## The figure: Peep
+
+Peep is a tall, minimalist canary built from a few clean shapes: a pointed-oval body
+leaning forward, a round head with a triangle beak and a through-hole eye, and a long
+forked tail. It stands on two legs on a round hub, which sits on the connector's toothed
+flange. The connector's pin goes through the hub and shows in front.
+
+The two long wings (one in front of the body, one behind it) are joined by an axle that
+turns in a 688ZZ ball bearing in the shoulder. They always hang straight down. When the
+bird flips over, they flop down well past its head.
+
+I've printed Peep with exactly these STLs, and it works well on my monitor.
+
+**Parts** (in [`hardware/figure/`](hardware/figure/), all exported in print orientation):
+
+| Part | File | Orientation | Notes |
+|---|---|---|---|
+| Body (bird, legs and hub) | [`peep-body.stl`](hardware/figure/peep-body.stl) | Front face down, as exported | 6.5 mm plate, 95 × 150 mm. The flange pocket, the bearing pocket and the pin bore open upwards, so no supports. |
+| Front wing | [`peep-front-wing.stl`](hardware/figure/peep-front-wing.stl) | Front face down, axle up, as exported | 3 mm wing with the axle in one piece, 14.75 mm tall. Use **4 walls** so the axle is solid. |
+| Back wing | [`peep-back-wing.stl`](hardware/figure/peep-back-wing.stl) | Front face down, as exported | 3.85 mm, with a keyed hole for the axle |
+| Washer | [`peep-washer.stl`](hardware/figure/peep-washer.stl) | Flat | Ø 10.15 / 8.15 × 0.75 mm. If it prints poorly, a thin M8 washer works too. |
+
+Print it in PLA in the base settings from [Printing](#printing), in whatever colour your
+canary should be. Every visible face prints on the build plate, and no part has an
+overhang.
+
+**In the slicer, the bird looks to the left.** That's correct: the front face is on the
+bed, so you see its back from above. The printed bird faces right. Don't mirror the parts.
+
+**Assembly:**
+
+1. Press the second 688ZZ bearing into the pocket in the back of the body until it sits
+   on the shoulder.
+2. Push the front wing's axle through the bearing from the front.
+3. From behind, slide the washer over the end of the axle, then press the back wing onto
+   the key at the end of the axle until it sits on the washer. It holds by friction. If it
+   comes loose, add a drop of glue, but keep the glue off the bearing and the body: the
+   wings have to turn freely.
+4. Check that the wings swing freely and hang straight down.
+
+The wings only touch the bearing's inner race (through the front wing's collar and the
+washer), so they never rub on the body.
+
+**When you mount it** (see [Assembly](#8-connector-wall-and-figure)), push on the hub, not
+on the bird: the two thin legs are the only link between the bird and the hub.
+
+**Facts:**
+
+- **Turning direction:** Peep faces right, so it has to turn clockwise (seen from the
+  front) to tip forwards. That's the firmware default (`reverse_turn: "true"`, see
+  [Calibration](#figure-angle)).
+- **Size:** 128 mm above the pivot, 95 mm wide.
+- **Room below:** upside down, the hanging wings reach about 150 mm below the pivot,
+  which is about 10 cm below the bottom of the base. Leave that much room under the
+  monitor.
+- **Weight and balance:** roughly 40 g with the bearing. That's more than the ~30 g from the
+  [design rules](#designing-your-own-figure), but Peep is balanced: its centre of mass is
+  in line with the pivot in both positions, so it doesn't drift. The bird is shifted
+  sideways on its legs to get there, which is also why the feet stand right under the body.
 
 ---
 
@@ -412,17 +484,18 @@ hanging the monitor on the wall.
    output gear.
 2. Put two screws in the wall, 40 mm apart, and hang the monitor on them, with the USB
    cable coming out at the bottom. That orientation keeps the SEN55's inlet above its
-   outlet. Leave room for the figure to swing (see
-   [clearance](#designing-your-own-figure)).
+   outlet. Leave room for the figure to swing: Peep's wings hang about 10 cm below the
+   monitor when it's upside down.
    To mark the holes, use the [wall template](hardware/wall-template/): print
    `wall-template.pdf` at 100 % and tape it to the wall, or 3D-print
    `wall-template.stl` (flat, no supports) and rest a spirit level on its shelf. Use
    screws with a Ø 3–4 mm shank and a head no wider than Ø 7.5 mm, and leave the heads
    about 2 mm proud of the wall.
 3. Plug in the USB power supply. The figure position resets to 0 on boot.
-4. Push your figure onto the connector's toothed flange in the upright position.
+4. Push the figure onto the connector's toothed flange in the upright position. With
+   Peep, push on the hub, not on the bird.
 
-<!-- TODO(Ole): photo of the finished monitor on the wall, with your own figure -->
+<!-- TODO(Ole): photo of the finished monitor on the wall, with Peep -->
 
 ---
 
@@ -454,7 +527,7 @@ reverse_turn: "true"  # which way the figure turns when it flips
 
 `reverse_turn: "true"` makes the figure turn clockwise (seen from the front) when it goes
 upside down, `"false"` counter-clockwise. Pick the one where your figure tips forwards: a
-figure facing right wants `"true"`, one facing left `"false"`. Position 0 stays upright either
+figure facing right (like Peep) wants `"true"`, one facing left `"false"`. Position 0 stays upright either
 way. After changing it, turn the figure half a turn (9 teeth) on the connector so it's
 upright at 0 again.
 
@@ -480,8 +553,8 @@ This stores 420 ppm as the reference in the sensor.
 
 ## Designing your own figure
 
-The figure only has to fit the **figure connector**. It turns 180° around the
-connector's axis.
+If you'd rather put something other than Peep on the wall, the figure only has to fit
+the **figure connector**. It turns 180° around the connector's axis.
 
 <!-- TODO(Ole): dimensioned drawing / screenshot of the connector -->
 
@@ -496,15 +569,35 @@ connector's axis.
 **Your figure needs:**
 
 - A **Ø 14.0 mm through-hole** for the pin.
-- A **toothed pocket** on the side facing the base: Ø 19.3 mm, at least 3 mm deep,
+- A **toothed pocket** on the side facing the base: Ø 19.4 mm, at least 3 mm deep,
   matching the flange's teeth. This is what transmits the torque.
 
-**Easiest method:** import [`figure-connector.stl`](hardware/case/figure-connector.stl) into your CAD tool,
-place it where your figure's pivot should be, grow it by **0.15–0.2 mm** (offset/shell)
-and subtract it from your figure. That gives you a matching bore and pocket.
+**Easiest method: use the mounting ring.**
+[`figure-mounting-ring.stl`](hardware/case/figure-mounting-ring.stl) is the hub of my
+first bird (the one in the wall photos), cut out as a plain Ø 22.6 × 5.6 mm ring. It has
+held that bird on the connector since early 2025, and the bore and toothed pocket are
+already in it with tested clearances.
 
-A 5–6 mm thick printed plate with a ring around the pivot works well. The pin sticking
-out at the front doubles as a little decorative cap.
+1. Import it into your CAD tool and place it where your figure's pivot should be. The
+   front face (plain Ø 14 mm bore) is at z = 0. The toothed pocket opens to the back,
+   towards the base.
+2. Draw your figure as a 5.6 mm plate with its front face flush with the ring's front face.
+   Keep it out of the ring: let it end at the ring's edge, or subtract a Ø 22.6 mm circle,
+   so the bore and pocket stay free.
+3. Join the two into one part. Make the link to the ring sturdy, because all the torque
+   goes through it. On the bird it's a single leg.
+
+Before printing the whole figure, print just the ring (a few minutes) and check that it sits
+snugly on your connector.
+
+**Alternative:** if the ring doesn't suit your design, import
+[`figure-connector.stl`](hardware/case/figure-connector.stl), place it at the pivot, grow it
+by **0.15–0.2 mm** (offset/shell) and subtract it from your figure. That gives you a matching
+bore and pocket in any shape.
+
+A 5–6 mm thick printed plate works well. Print it front face down, so the pocket opens
+upwards and needs no supports. The pin sticks out about 10 mm at the front and doubles as a
+little decorative cap.
 
 **Design rules:**
 
@@ -536,6 +629,9 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
 | Figure only turns ~140° and ends up on its side | You have a 180° servo. You need a 270° one, see [Choosing the servo](#choosing-the-servo). |
 | Servo keeps spinning or won't stop at a position | That's a continuous rotation servo. Swap it for a positional 270° one. |
 | OTA flash fails after changing framework settings | Flash once over USB. |
+| Peep tips backwards when it flips | Set `reverse_turn: "true"` and turn the figure half a turn (9 teeth) on the connector, see [Figure angle](#figure-angle). |
+| Peep's back wing comes off | Add a drop of glue to the key on the axle, keeping it off the bearing and the body. |
+| Peep's wings don't swing freely | Check that the washer is between the bearing and the back wing, and that no glue got onto the bearing. |
 
 ---
 
@@ -544,16 +640,19 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
 | Path | Contents |
 |---|---|
 | [esphome/peeppm.yaml](esphome/peeppm.yaml) | ESPHome config |
-| [hardware/case/](hardware/case/) | STLs: base, lid, insert wall, gears, figure connector |
+| [hardware/case/](hardware/case/) | STLs: base, lid, insert wall, gears, figure connector, figure mounting ring (building block for your own figure) |
+| [hardware/figure/](hardware/figure/) | STLs of the figure Peep: body, front wing, back wing, washer |
 | [hardware/wall-template/](hardware/wall-template/) | Drilling template: printable PDF (A4, 1:1), 3D-printable jig, generator script |
-| [docs/images/](docs/images/) | Photos of the finished monitor (`flip-*.jpg`) and build photos (`build/`) |
+| [docs/images/](docs/images/) | Render of Peep (`peep-preview.png`), photos of the finished monitor (`flip-*.jpg`) and build photos (`build/`) |
 
 ---
 
 ## Credits
 
 - The idea of a bird that flips over when the air gets stale comes from
-  [Birdie](https://birdie.design). This project is not affiliated with Birdie.
+  [Birdie](https://birdie.design). This project is not affiliated with Birdie. Peep is an
+  original design; what it shares with Birdie and Birb is the concept: a bird on a pin,
+  flat layered parts, a through-hole eye and loose wings that hang down when it flips.
 - Inspired by [Birb - the birdie Shaped Air Quality Sensor](https://www.printables.com/model/450447-birb-the-birdie-shaped-air-quality-sensor) by
   [Hellweaver666](https://www.printables.com/@Hellweaver666) on Printables, a servo-driven canary on a Feather ESP32-S2
   with CircuitPython and MQTT. PeepPM is a separate design: none of that project's files
