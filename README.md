@@ -312,9 +312,16 @@ After that, you can update over Wi-Fi. OTA updates are encrypted with the same
   | CO2 Flip Threshold | 1000 ppm | Flip upside down at or above this |
   | CO2 Recover Threshold | 550 ppm | Flip back upright at or below this. Keep it well below the flip threshold. |
   | CO2 Flip Delay | 2 min | How long CO₂ has to stay at or above the flip threshold. `0` flips on the first reading. |
+  | Quiet Hours | off | No automatic flips between start and end, so the servo stays silent at night |
+  | Quiet Hours Start | 22:00 | Local time from Home Assistant |
+  | Quiet Hours End | 07:00 | The first reading after this moves the figure if CO₂ calls for it. Same as start = no quiet hours. |
 
   They're stored on the device and survive reboots and firmware updates. New values apply
   from the next reading (≤ 10 s).
+- During quiet hours the figure holds its position, but the flip delay keeps counting. If
+  the room stayed stuffy all night, the figure flips right after the end. **Recover
+  Figure** and the *Output Gear Position* slider still move it. After a reboot, quiet hours
+  also hold the figure until the clock is synced from Home Assistant (a few seconds).
 - If airing got CO₂ down a lot but not quite to the recover threshold, press **Recover
   Figure** in Home Assistant to turn the figure upright. It only works while CO₂ is below
   the flip threshold. Above it, the figure would flip right back, so the press is ignored.
@@ -423,8 +430,21 @@ hanging the monitor on the wall.
 
 ### Figure angle
 
-The toothed flange lets you put the figure on in 20° steps. For the fine adjustment, use
-the two values under `substitutions:` in the firmware:
+The toothed flange lets you put the figure on in 20° steps. Do the fine adjustment from
+Home Assistant, in the device's *Configuration* section:
+
+1. Set **Output Gear Position** to `0`. If the figure isn't quite upright, change
+   **Trim Upright** until it is.
+2. Set **Output Gear Position** to `180`. If the figure isn't quite upside down, change
+   **Trim Upside Down** until it is.
+
+The trims are in degrees at the figure. Positive values turn it further in the flip
+direction, negative values turn it back. The servo moves as soon as you change a value,
+so you can adjust while watching. Both values are stored on the device. The servo has
+only about 10° of travel left past each end. If you need more than that, move the figure
+one tooth on the flange first.
+
+The defaults under `substitutions:` in the firmware set the base mapping:
 
 ```yaml
 gear_offset: "10"   # shifts both end positions
@@ -441,13 +461,8 @@ upright at 0 again.
 `gear_span` is the servo's travel times the gear ratio, so 270° × 17/22 ≈ 208. With
 these values, *Output Gear Position* is roughly the figure's angle in degrees.
 
-In Home Assistant, set **Output Gear Position** to `0` and `180` and watch the figure.
-
-- Is it tilted the same way at both ends? Change `gear_offset`.
-- Is it right at one end but over- or under-rotated at the other? Change `gear_span`.
-
-Flash the firmware again (OTA works) and repeat until the figure is upright at 0 and
-upside down at 180.
+You only need to change `gear_offset` or `gear_span` if you use a different servo or gears
+and the trims run out of range.
 
 ### CO₂ sensor
 
