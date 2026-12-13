@@ -2,17 +2,17 @@
 
 Airling is a small, round, wall-mounted air quality monitor. A figure sits on a pin on the
 front. When CO₂ stays above 1000 ppm, a hidden servo turns the figure upside down. When
-you've aired the room and CO₂ is back under 550 ppm, the figure flips upright again. You
-don't need an app or a display: one glance at the wall tells you whether to open a window.
+you've aired the room and CO₂ is back under 550 ppm, the figure flips upright again.
+There's no app and no display. One glance at the wall tells you whether to open a window.
 
 Inside, it also measures particulate matter (PM1 / 2.5 / 4 / 10), VOC and NOx indexes,
-temperature and humidity, and reports everything to **Home Assistant** via **ESPHome**.
+temperature and humidity, and reports everything to Home Assistant via ESPHome.
 
-**Meet Peep.** The figure that comes with the project is [Peep](#the-figure-peep), a
-minimalist canary whose long wings hang on a ball bearing. When the bird drops, they flop
-down past its head. **Or bring your own figure:** anything that fits the
-[connector](#designing-your-own-figure) can sit on top: a fish that floats belly-up, a
-wilting flower, a fainting goat.
+The figure that comes with the project is [Peep](#the-figure-peep), a minimalist canary
+whose long wings hang on a ball bearing. When the bird drops, the wings flop down past its
+head. You can also bring your own figure. Anything that fits the
+[connector](#designing-your-own-figure) can sit on top, like a fish that floats belly-up,
+a wilting flower or a fainting goat.
 
 <img src="docs/images/peep-preview.png" width="600" alt="Render of Peep: upright on the base when CO₂ is fine, upside down with its wings hanging past its head when CO₂ is high">
 
@@ -50,8 +50,8 @@ Everything else is plug-in Dupont jumpers.
 > **Inspiration.** The idea of a bird that "drops dead" when the air gets stale comes from
 > the commercial product [Birdie](https://birdie.design). This is an independent DIY
 > project. It is not affiliated with or endorsed by Birdie and does not include their
-> bird design: Peep is drawn from scratch. If you'd rather buy a finished product, check them out. Another source of
-> inspiration was the DIY build [Birb - the birdie Shaped Air Quality Sensor](https://www.printables.com/model/450447-birb-the-birdie-shaped-air-quality-sensor) by
+> bird design. Peep was drawn from scratch. If you'd rather buy a finished product, check
+> them out. Another source of inspiration was the DIY build [Birb - the birdie Shaped Air Quality Sensor](https://www.printables.com/model/450447-birb-the-birdie-shaped-air-quality-sensor) by
 > [Hellweaver666](https://www.printables.com/@Hellweaver666) on Printables.
 
 ---
@@ -69,10 +69,14 @@ USB-C charger (5V) ──▶ XIAO ──5V pin──▶ SEN55 + servo
 
 ### Design notes
 
-The case follows Sensirion's design-in guidelines for the two sensors:
+The case follows Sensirion's design-in guidelines for the two sensors, the
+[mechanical design and assembly guidelines](https://sensirion.com/resource/user_guide/sen5x/mechanical_design_assembly_guidelines)
+for the SEN5x and the [design-in guidelines](https://sensirion.com/resource/user_guide/scd30/design-in)
+for the SCD30:
 
 - **SEN55 mount:** the pocket for the SEN55 is derived from Sensirion's official
-  mechanical design-in example for the SEN5x. The sensor sits so that its **air inlet is
+  [mechanical design-in example](https://sensirion.com/resource/user_guide/sen5x/mechanical_design_in_example)
+  for the SEN5x. The sensor sits so that its **air inlet is
   above its outlet** when the monitor hangs on the wall. In Sensirion's words: *"Inlets
   should always be above outlet to avoid particles getting back from the outlet to the
   inlets due to gravity."*
@@ -82,21 +86,21 @@ The case follows Sensirion's design-in guidelines for the two sensors:
   warmth of the servo and the SEN55 away from the SCD30.
 - **Vents:** the woven pattern around the rim of the base lets air reach the sensors.
 - **Visible surfaces on the build plate:** wherever possible, the faces you see are printed
-  against the (textured) build plate, so they look more premium than a printed top
+  against the (textured) build plate, because that looks a lot nicer than a printed top
   surface. That's why the base prints front face down, the lid outer face down, and the
   connector on the round end that sticks out at the front.
 
 ### If I built it again: I'd skip the SEN55
 
-Looking back, I would definitely leave out the SEN55:
+Next time I would definitely leave it out, for these reasons:
 
 - **Power:** it draws a lot of power. It's the main reason the monitor has to be plugged
   in and can't run on an internal battery.
 - **Noise:** its fan makes a very faint noise.
-- **Complexity:** not so much the assembly, but the design. Fitting the SEN55 into a
-  compact case forced a lot of design decisions (its mounting pocket, the airflow
-  orientation, the internal walls for heat separation). In hindsight, they made the final
-  design much more complicated than it needed to be.
+- **Complexity:** less in the assembly than in the design. Fitting the SEN55 into a compact
+  case forced a lot of design decisions (its mounting pocket, the airflow orientation, the
+  internal walls for heat separation), and they made the final design much more
+  complicated than it needed to be.
 - **I don't use the data:** everything I'm really interested in (CO₂, temperature,
   humidity) comes from the SCD30.
 - **Heat:** it runs continuously, so I assume it warms up the inside of the case and makes
@@ -160,7 +164,7 @@ Size: about Ø 103 mm × 31 mm (base + lid), plus the connector sticking out of 
 | 1 | Sensirion **SEN55** (optional) | PM / VOC / NOx / temperature / humidity. The build used part no. **SEN55-SDN-T**, from Mouser. **I'd leave it out next time**, see [If I built it again](#if-i-built-it-again-id-skip-the-sen55). |
 | 1 | Cable for the SEN55 | 6-pin, 1.25 mm pitch. The SEN55-SDN-T comes without a cable. The build used [these](https://www.aliexpress.com/item/1005006969079235.html) (variant "6p", 300 mm). The loose end needs Dupont ends to plug into the bus and the XIAO. |
 | 1 | **SG92R** micro servo, **270°** | Must be a normal *positional* servo with **270° travel**. The build used [this one](https://www.aliexpress.com/item/1005007607998701.html) (variant "270 degree"). See [Choosing the servo](#choosing-the-servo). |
-| 1 | **Mini breadboard ZY-25** (25 tie points, 5 × 5) | Sits in a pocket in the base and acts as the power/I²C bus. No soldering needed. The build used [this pack](https://www.aliexpress.com/item/1005006302227025.html). |
+| 1 | **Mini breadboard ZY-25** (25 tie points, 5 × 5) | Sits in a pocket in the base and is the power/I²C bus. No soldering needed. The build used [this pack](https://www.aliexpress.com/item/1005006302227025.html). |
 | – | Dupont jumper wires, 20 cm (female–female, female–male) | The build used [this set](https://www.aliexpress.com/item/1005007138874742.html) (variant "1Set-3 types"). |
 | 1 | USB-C cable | **The plug housing must be small.** It sits inside the case next to the XIAO, and there isn't much room. A long cable makes it easier to reach a socket, and a white fabric-braided one looks best on the wall. The build used [this one](https://www.aliexpress.com/item/1005006658887858.html) (white, 3 m). |
 | 1 | 5 V USB power supply (≥ 1 A) | The servo and the SEN55 fan run from USB 5 V. |
@@ -178,8 +182,7 @@ Size: about Ø 103 mm × 31 mm (base + lid), plus the connector sticking out of 
 
 ### Choosing the servo
 
-The same 9 g servo body is
-sold in several versions that look identical:
+The same 9 g servo body is sold in several versions that look identical:
 
 | Version | Works? | Why |
 |---|---|---|
@@ -187,8 +190,8 @@ sold in several versions that look identical:
 | Positional, 180° (the standard SG90/SG92R) | ❌ | 180° × 17/22 ≈ 139°: the figure ends up lying on its side instead of upside down. |
 | Continuous rotation ("360°") | ❌ | It has no position control. It just spins at a speed, so it can't hold "upright" or "upside down". |
 
-The build used [this SG92R listing](https://www.aliexpress.com/item/1005007607998701.html) with the variant
-**"270 degree"**. 
+The build used [this SG92R listing](https://www.aliexpress.com/item/1005007607998701.html)
+with the variant **"270 degree"**.
 
 A normal 3-wire servo (brown/red/orange) is all you need. It holds its position on its
 own, so you don't need a version with an extra feedback wire.
@@ -270,22 +273,35 @@ bed, so you see its back from above. The printed bird faces right. Don't mirror 
 
 **Assembly:**
 
+<img src="docs/images/build/peep-01-parts.jpg" width="400" alt="Peep's printed parts seen from the back: body with bearing pocket and toothed hub, front wing with axle, back wing with keyed hole, 688ZZ bearing and washer">
+
+*Everything for Peep: body, front wing, back wing, bearing and washer (body seen from the back).*
+
 1. Press the second 688ZZ bearing into the pocket in the back of the body until it sits
    on the shoulder.
 2. Push the front wing's axle through the bearing from the front.
 3. From behind, slide the washer over the end of the axle, then press the back wing onto
    the key at the end of the axle until it sits on the washer. It holds by friction. If it
-   comes loose, add a drop of glue, but keep the glue off the bearing and the body: the
-   wings have to turn freely.
+   comes loose, add a drop of glue, but keep the glue off the bearing and the body so the
+   wings can still turn freely.
 4. Check that the wings swing freely and hang straight down.
+
+<p>
+  <img src="docs/images/build/peep-02-bearing.jpg" width="32%" alt="Back of Peep's body with the 688ZZ bearing pressed into the shoulder">
+  <img src="docs/images/build/peep-03-front-wing.jpg" width="32%" alt="Front wing's axle pushed through the bearing, its keyed end showing at the back">
+  <img src="docs/images/build/peep-04-back-wing.jpg" width="32%" alt="Back wing pressed onto the axle, Peep fully assembled">
+</p>
+
+*Steps 1 to 3, seen from the back: bearing in, front wing's axle through the bearing,
+back wing on.*
 
 The wings only touch the bearing's inner race (through the front wing's collar and the
 washer), so they never rub on the body.
 
 **When you mount it** (see [Assembly](#8-connector-wall-and-figure)), push on the hub, not
-on the bird: the two thin legs are the only link between the bird and the hub.
+on the bird. The two thin legs are the only link between the bird and the hub.
 
-**Facts:**
+**Good to know:**
 
 - **Turning direction:** Peep faces right, so it has to turn clockwise (seen from the
   front) to tip forwards. That's the firmware default (`reverse_turn: "true"`, see
@@ -303,7 +319,7 @@ on the bird: the two thin legs are the only link between the bird and the hub.
 
 ## Wiring
 
-All three devices share one I²C bus. The mini breadboard serves as a small bus bar with
+All three devices share one I²C bus. The mini breadboard works as a small bus bar, with
 one 5-hole row each for **GND, servo signal, SDA, SCL and 5 V**. Everything plugs in with
 Dupont jumpers. The SCD30 takes its supply directly from the XIAO's 3V3 pin.
 
@@ -329,7 +345,7 @@ Notes:
 - This build has no external pull-up resistors. The SCD30 has internal pull-ups to 3 V.
   If you get I²C errors on a longer bus, add 4.7 kΩ from SDA and SCL to 3V3.
 - The SEN55 runs from 5 V, so it needs the USB-powered 5V pin, not 3V3.
-- Don't move the servo signal to D6: that pin is also the serial TX line, and the
+- Don't move the servo signal to D6. That pin is also the serial TX line, and the
   bootloader's output on every reset makes the servo twitch. D2 and D7 aren't good
   choices either (boot strapping pin and serial RX).
 
@@ -440,7 +456,7 @@ gear onto the servo spline and fix it with the horn screw that came with the ser
 Lay the SEN55 flat in its compartment, the right way round: once the monitor hangs on the
 wall, its air inlet has to be **above** its outlet (see [Design notes](#design-notes)).
 Then drop the servo into its holder so the two bevel gears mesh. Don't cover the SEN55's
-air inlet and outlet: the vent pattern around the rim is how air gets to the sensors.
+air inlet and outlet. Air only reaches the sensors through the vent pattern around the rim.
 
 <!-- TODO(Ole): describe which way round the SEN55 goes (inlet towards the top = away from the USB cable?), or say if the pocket only fits one way -->
 
@@ -473,8 +489,9 @@ housing.
 
 ### 7. Close the lid
 
-Screw the lid on with the four M3 screws. Don't overtighten them: they cut their own thread into the plastic. The two keyhole slots on the lid are for
-hanging the monitor on the wall.
+Screw the lid on with the four M3 screws. Don't overtighten them, since they cut their own
+thread into the plastic. The two keyhole slots on the lid are for hanging the monitor on
+the wall.
 
 <img src="docs/images/build/13-lid-back.jpg" width="400" alt="Back of the lid with two keyhole slots and four screw holes">
 
@@ -526,9 +543,9 @@ reverse_turn: "true"  # which way the figure turns when it flips
 ```
 
 `reverse_turn: "true"` makes the figure turn clockwise (seen from the front) when it goes
-upside down, `"false"` counter-clockwise. Pick the one where your figure tips forwards: a
-figure facing right (like Peep) wants `"true"`, one facing left `"false"`. Position 0 stays upright either
-way. After changing it, turn the figure half a turn (9 teeth) on the connector so it's
+upside down, `"false"` counter-clockwise. Pick the one where your figure tips forwards. A
+figure facing right (like Peep) wants `"true"`, one facing left `"false"`. Position 0
+stays upright either way. After changing it, turn the figure half a turn (9 teeth) on the connector so it's
 upright at 0 again.
 
 `gear_span` is the servo's travel times the gear ratio, so 270° × 17/22 ≈ 208. With
@@ -651,16 +668,20 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
 
 - The idea of a bird that flips over when the air gets stale comes from
   [Birdie](https://birdie.design). This project is not affiliated with Birdie. Peep is an
-  original design; what it shares with Birdie and Birb is the concept: a bird on a pin,
+  original design that shares only the concept with Birdie and Birb: a bird on a pin,
   flat layered parts, a through-hole eye and loose wings that hang down when it flips.
 - Inspired by [Birb - the birdie Shaped Air Quality Sensor](https://www.printables.com/model/450447-birb-the-birdie-shaped-air-quality-sensor) by
-  [Hellweaver666](https://www.printables.com/@Hellweaver666) on Printables, a servo-driven canary on a Feather ESP32-S2
-  with CircuitPython and MQTT. Airling is a separate design: none of that project's files
-  were used.
+  [Hellweaver666](https://www.printables.com/@Hellweaver666) on Printables, a servo-driven
+  canary on a Feather ESP32-S2 with CircuitPython and MQTT. Airling is a separate design
+  and uses none of that project's files.
 - The bevel gears were generated in Onshape with the
   [Gear Lab – Cylindrical, Bevel, Face Gears](https://forum.onshape.com/discussion/18686/gear-lab-cylindrical-bevel-face-gears) FeatureScript.
-- The SEN55 pocket is derived from Sensirion's mechanical design-in example for the
-  SEN5x. The case layout follows Sensirion's design-in guidelines for the SEN5x and SCD30.
+- The SEN55 pocket is derived from Sensirion's
+  [mechanical design-in example](https://sensirion.com/resource/user_guide/sen5x/mechanical_design_in_example)
+  for the SEN5x. The case layout follows Sensirion's
+  [mechanical design and assembly guidelines](https://sensirion.com/resource/user_guide/sen5x/mechanical_design_assembly_guidelines)
+  for the SEN5x and their [design-in guidelines](https://sensirion.com/resource/user_guide/scd30/design-in)
+  for the SCD30.
 - Sensors: ESPHome's [`scd30`](https://esphome.io/components/sensor/scd30/) and
   [`sen5x`](https://esphome.io/components/sensor/sen5x/) components.
 
