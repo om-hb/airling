@@ -1,6 +1,6 @@
-# PeepPM: a CO₂ monitor that flips its figure when the air gets bad
+# Airling: a CO₂ monitor that flips its figure when the air gets bad
 
-PeepPM is a small, round, wall-mounted air quality monitor. A figure sits on a pin on the
+Airling is a small, round, wall-mounted air quality monitor. A figure sits on a pin on the
 front. When CO₂ stays above 1000 ppm, a hidden servo turns the figure upside down. When
 you've aired the room and CO₂ is back under 550 ppm, the figure flips upright again. You
 don't need an app or a display: one glance at the wall tells you whether to open a window.
@@ -44,7 +44,7 @@ Everything else is plug-in Dupont jumpers.
 > and the ESPHome config. I figured that's better than no documentation at all, which is
 > what I'd have had time for otherwise. I've built and used the monitor, but there may
 > still be mistakes. If you find one, I'd be happy about a short note, for example as an
-> [issue](https://github.com/om-hb/peeppm-air-quality-monitor/issues).
+> [issue](https://github.com/om-hb/airling-air-quality-monitor/issues).
 
 > [!NOTE]
 > **Inspiration.** The idea of a bird that "drops dead" when the air gets stale comes from
@@ -338,7 +338,7 @@ Notes:
 ## Firmware
 
 The firmware is a single ESPHome config:
-[`esphome/peeppm.yaml`](esphome/peeppm.yaml).
+[`esphome/airling.yaml`](esphome/airling.yaml).
 
 1. Install [ESPHome](https://esphome.io), either as
    the Home Assistant add-on or as the command-line tool.
@@ -356,7 +356,7 @@ The firmware is a single ESPHome config:
    board has no ESPHome on it yet, so there's nothing to update over Wi-Fi.
 
    ```sh
-   esphome run esphome/peeppm.yaml
+   esphome run esphome/airling.yaml
    ```
 
    If the board isn't detected, hold **BOOT** while plugging in the USB cable.
@@ -639,7 +639,7 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
 
 | Path | Contents |
 |---|---|
-| [esphome/peeppm.yaml](esphome/peeppm.yaml) | ESPHome config |
+| [esphome/airling.yaml](esphome/airling.yaml) | ESPHome config |
 | [hardware/case/](hardware/case/) | STLs: base, lid, insert wall, gears, figure connector, figure mounting ring (building block for your own figure) |
 | [hardware/figure/](hardware/figure/) | STLs of the figure Peep: body, front wing, back wing, washer |
 | [hardware/wall-template/](hardware/wall-template/) | Drilling template: printable PDF (A4, 1:1), 3D-printable jig, generator script |
@@ -655,7 +655,7 @@ Did you build a figure? Post a make. I'd love to see what ends up on the pin.
   flat layered parts, a through-hole eye and loose wings that hang down when it flips.
 - Inspired by [Birb - the birdie Shaped Air Quality Sensor](https://www.printables.com/model/450447-birb-the-birdie-shaped-air-quality-sensor) by
   [Hellweaver666](https://www.printables.com/@Hellweaver666) on Printables, a servo-driven canary on a Feather ESP32-S2
-  with CircuitPython and MQTT. PeepPM is a separate design: none of that project's files
+  with CircuitPython and MQTT. Airling is a separate design: none of that project's files
   were used.
 - The bevel gears were generated in Onshape with the
   [Gear Lab – Cylindrical, Bevel, Face Gears](https://forum.onshape.com/discussion/18686/gear-lab-cylindrical-bevel-face-gears) FeatureScript.

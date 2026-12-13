@@ -1,4 +1,4 @@
-"""Drilling template for hanging PeepPM on the wall.
+"""Drilling template for hanging Airling on the wall.
 
 Generates two files next to this script:
   wall-template.pdf  A4, 1:1 scale. Print at 100 % ("actual size"), tape to the wall.
@@ -65,7 +65,7 @@ def make_pdf(path):
         return cx + x, cy + y
 
     # title + print instruction
-    ax.text(W / 2, H - 14, "PeepPM wall template", ha="center", va="center",
+    ax.text(W / 2, H - 14, "Airling wall template", ha="center", va="center",
             fontsize=18, weight="bold", color=ink)
     ax.text(W / 2, H - 22, "Print at 100 % / \"actual size\" (no \"fit to page\"). "
             "Check both scale bars with a ruler before drilling.",
@@ -175,7 +175,7 @@ def make_pdf(path):
     for i, line in enumerate(notes):
         ax.text(14, 72 - i * 5.2, line, fontsize=7.5, color=ink, va="top", family="DejaVu Sans")
 
-    ax.text(W / 2, 8, "PeepPM · github.com/om-hb/peeppm-air-quality-monitor · CC BY-SA 4.0",
+    ax.text(W / 2, 8, "Airling · github.com/om-hb/airling-air-quality-monitor · CC BY-SA 4.0",
             ha="center", va="center", fontsize=6.5, color=grey)
 
     fig.savefig(path, format="pdf")
